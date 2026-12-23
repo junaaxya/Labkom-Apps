@@ -1,0 +1,32 @@
+.line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.line > span { display: block; animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.line:nth-child(1) > span { animation-delay: 0.35s; }
+.line:nth-child(2) > span { animation-delay: 0.45s; }
+.line:nth-child(3) > span { animation-delay: 0.55s; }
+@keyframes rise { from { transform: translateY(115%) rotate(4deg); } }
+
+.marker { position: relative; isolation: isolate; }
+.marker::after {
+  content: ""; position: absolute; z-index: -1; inset: 80% -0.04em -0.02em; background: #f3701e;
+  transform-origin: left; animation: draw 0.7s 1.15s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+@keyframes draw { from { transform: scaleX(0); } }
+
+.tape { display: flex; width: max-content; animation: slide 32s linear infinite; }
+.tape:hover { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+.laser { animation: scan 2.2s ease-in-out infinite alternate; }
+@keyframes scan { from { transform: translateY(0); } to { transform: translateY(var(--scan, 9rem)); } }
+
+.fill { position: relative; isolation: isolate; }
+.fill::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: #f3701e;
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fill:hover::before, .fill:focus-visible::before { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span, .marker::after, .tape, .laser { animation: none; }
+  .fill::before { transition: none; }
+}
