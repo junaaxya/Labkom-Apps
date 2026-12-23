@@ -1,261 +1,216 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion, useScroll, useTransform } from "framer-motion";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  TbBrandAndroid,
-  TbBook2,
-  TbQrcode,
-  TbTicket,
-  TbMap2,
-  TbRobot,
-  TbTrophy,
-  TbArrowRight,
-  TbStar,
-  TbUsers,
-  TbDeviceDesktopAnalytics,
-  TbCheck,
-} from "react-icons/tb";
-import type { IconType } from "react-icons";
+import { TbArrowRight, TbBrandAndroid, TbQrcode } from "react-icons/tb";
+import { LabStory } from "@/components/landing/lab-story";
+import styles from "@/components/landing/landing.module.css";
+import { Rise } from "@/components/landing/rise";
+import { RoleTabs } from "@/components/landing/role-tabs";
+import { SessionSteps } from "@/components/landing/session-steps";
+import { SignedInRedirect } from "@/components/landing/signed-in-redirect";
+import { SiteHeader } from "@/components/landing/site-header";
 
-const features: { icon: IconType; label: string; description: string; color: string }[] = [
-  { icon: TbBook2, label: "Logbook Digital", description: "Catat penggunaan lab tanpa kertas. Cepat & rapi.", color: "#4b607f" },
-  { icon: TbQrcode, label: "QR Key Tracking", description: "Pantau peminjaman kunci lab secara real-time.", color: "#f3701e" },
-  { icon: TbTicket, label: "Ticketing System", description: "Laporkan kerusakan alat langsung dari sistem.", color: "#22c55e" },
-  { icon: TbMap2, label: "Peta Interaktif", description: "Lihat ketersediaan PC lab dalam satu layar.", color: "#eab308" },
-  { icon: TbRobot, label: "Asisten AI", description: "Bantuan otomatis untuk troubleshooting dasar.", color: "#9ca3af" },
-  { icon: TbTrophy, label: "Misi & Gamifikasi", description: "Selesaikan misi dan dapatkan reward menarik.", color: "#ef4444" },
+const title = "LabKom UNMUH Babel | Jadwal, kunci, dan laporan lab komputer";
+const description =
+  "Cek jadwal lab, pinjam kunci, dan laporkan PC rusak dari HP. Sistem Laboratorium Komputer Universitas Muhammadiyah Bangka Belitung.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://lab-ilkom.my.id"),
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "LabKom UNMUH Babel",
+    locale: "id_ID",
+    type: "website",
+    images: [{ url: "/icons/labkom-app-icon-512.png", width: 512, height: 512, alt: "Logo LabKom UNMUH Babel" }],
+  },
+};
+
+const container = "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8";
+const sectionTitle = "max-w-[18ch] text-balance text-3xl font-semibold leading-[1.1] sm:text-5xl";
+
+const tape = ["Jadwal lab", "Kunci QR", "Lapor PC rusak", "Peminjaman lab", "Logbook", "Pantau PC", "Chat aslab", "Absensi"];
+
+const accessPaths = [
+  { href: "/register", title: "Pinjam lab untuk kegiatan", text: "Isi lab, tanggal, jam, dan jumlah peserta." },
+  { href: "/register", title: "Daftar magang", text: "Pilih Pengajuan Magang, lalu verifikasi lewat email." },
+  { href: "/register", title: "Akses tamu sementara", text: "Untuk workshop, kunjungan, atau kegiatan singkat." },
+  { href: "/register/external-student", title: "Mahasiswa prodi lain", text: "Daftar dengan NIM, lalu aktifkan akun lewat email." },
 ];
 
-const stats = [
-  { label: "Laboratorium", value: "8+", icon: TbDeviceDesktopAnalytics },
-  { label: "Pengguna Aktif", value: "2.5K", icon: TbUsers },
-  { label: "Tiket Selesai", value: "15K+", icon: TbCheck },
+const footerLinks = [
+  { href: "/login", label: "Masuk" },
+  { href: "/register", label: "Ajukan akses" },
+  { href: "/download", label: "Aplikasi Android" },
+  { href: "/layanan-hosting", label: "Layanan hosting" },
 ];
 
 export default function Home() {
-  const router = useRouter();
-  const { scrollY } = useScroll();
-  const y1 = useTransform(scrollY, [0, 1000], [0, 200]);
-  const y2 = useTransform(scrollY, [0, 1000], [0, -100]);
-  
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      setMounted(true);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const token = localStorage.getItem("token");
-    if (token) {
-      router.push("/dashboard");
-    }
-  }, [mounted, router]);
-
-  if (!mounted) return null;
-
   return (
-    <div className="min-h-screen bg-[#e8d8c9] font-sans overflow-x-hidden text-[#1a1a1a] selection:bg-[#f3701e] selection:text-white neo-grain">
-      
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <motion.div 
-          style={{ y: y1 }}
-          className="absolute top-20 right-[10%] w-32 h-32 bg-[#4b607f] neo-border neo-shadow opacity-20 rotate-12"
-        />
-        <motion.div 
-          style={{ y: y2 }}
-          className="absolute top-60 left-[5%] w-24 h-24 rounded-full bg-[#f3701e] neo-border neo-shadow opacity-20"
-        />
-        <motion.div 
-          style={{ y: y1 }}
-          className="absolute bottom-40 right-[20%] w-40 h-8 bg-white neo-border neo-shadow opacity-20 -rotate-6"
-        />
-      </div>
+    <div className="bg-cream text-dark selection:bg-dark selection:text-white">
+      <SignedInRedirect />
+      <a href="#konten" className="sr-only z-[60] rounded-lg bg-white px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        Langsung ke konten
+      </a>
+      <SiteHeader />
 
-      <main className="relative z-10">
-        <nav className="p-6 max-w-7xl mx-auto flex justify-between items-center animate-fade-in-up">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-12 h-12 bg-[#f3701e] neo-border neo-shadow-sm rounded-lg -rotate-3 hover:rotate-0 transition-transform">
-              <span className="text-white font-heading font-bold text-2xl">L</span>
-            </div>
-            <span className="font-heading font-bold text-2xl tracking-tight hidden sm:block">Labkom</span>
-          </div>
-          <div className="flex gap-4">
-            <Link href="/layanan-hosting" className="hidden px-5 py-2 font-bold hover:bg-[#d4c4b5] transition-colors rounded-lg md:block">
-              Layanan Hosting
-            </Link>
-            <Link href="/login" className="px-5 py-2 font-bold hover:bg-[#d4c4b5] transition-colors rounded-lg">
-              Masuk
-            </Link>
-            <Link href="/download" className="hidden px-5 py-2 font-bold hover:bg-[#d4c4b5] transition-colors rounded-lg lg:block">
-              Download APK
-            </Link>
-          </div>
-        </nav>
-
-        <section className="pt-20 pb-32 px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white neo-border-sm rounded-full mb-8 shadow-[2px_2px_0px_#1a1a1a]"
-          >
-            <TbStar className="text-[#f3701e] fill-[#f3701e]" />
-            <span className="text-sm font-bold">V2.0 Tersedia Sekarang</span>
-          </motion.div>
-
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-5xl sm:text-7xl font-heading font-bold leading-[1.1] mb-6 max-w-4xl"
-          >
-            Manajemen Lab yang <br className="hidden sm:block"/>
-            <span className="neo-gradient-text relative inline-block">
-              Tidak Membosankan.
-              <svg className="absolute w-full h-4 -bottom-2 left-0 text-[#f3701e]" viewBox="0 0 100 10" preserveAspectRatio="none">
-                <path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round"/>
-              </svg>
-            </span>
-          </motion.h1>
-
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-lg sm:text-xl text-[#5a5a5a] max-w-2xl mb-12"
-          >
-            Sistem terpusat untuk asisten dan mahasiswa. Lacak perangkat, lapor kerusakan, dan dapatkan poin gamifikasi dalam satu platform brutal.
-          </motion.p>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
-          >
-            <Link href="/login" className="w-full sm:w-auto text-center px-8 py-4 bg-[#f3701e] text-white neo-btn text-lg flex items-center justify-center gap-2 group">
-              Mulai Sekarang <TbArrowRight className="group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <Link href="/login" className="w-full sm:w-auto text-center px-8 py-4 bg-white text-[#1a1a1a] neo-btn text-lg">
-              Eksplorasi Fitur
-            </Link>
-            <Link href="/layanan-hosting" className="w-full sm:w-auto text-center px-8 py-4 bg-[#4b607f] text-white neo-btn text-lg">
-              Paket Hosting
-            </Link>
-              <Link href="/download" className="w-full sm:w-auto text-center px-8 py-4 bg-[#1a1a1a] text-white neo-btn text-lg flex items-center justify-center gap-2">
-                <TbBrandAndroid className="h-5 w-5" /> Download APK
+      <main id="konten" className="pt-[calc(4rem+env(safe-area-inset-top))]">
+        <section className={`${container} grid items-center gap-6 py-8 sm:gap-10 sm:py-14 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-10 lg:py-8`}>
+          <div>
+            <h1 className="text-[clamp(2rem,10.4vw,2.75rem)] font-semibold leading-[1.04] sm:text-7xl lg:text-[3.25rem] xl:text-[4rem]">
+              <span className={styles.line}><span>Urusan lab</span></span>{" "}
+              <span className={styles.line}><span><span className={styles.marker}>beres</span> sebelum</span></span>{" "}
+              <span className={styles.line}><span>kelas mulai.</span></span>
+            </h1>
+            <p className="mt-4 max-w-[48ch] text-base leading-relaxed sm:mt-6 sm:text-xl">
+              Cek jadwal, pinjam kunci, dan laporkan PC rusak dari HP. Dipakai mahasiswa dan asisten Laboratorium Komputer
+              UNMUH Babel.
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex">
+              <Link href="/login" className="neo-btn inline-flex min-h-13 items-center justify-center gap-2 bg-orange px-4 text-dark sm:min-h-14 sm:px-8 sm:text-lg">
+                Masuk <TbArrowRight aria-hidden="true" className="size-5" />
               </Link>
-            </motion.div>
-
-        </section>
-
-        <section className="border-y-4 border-[#1a1a1a] bg-white py-12 mb-32 overflow-hidden relative">
-          <div className="absolute inset-0 bg-[#e8d8c9] opacity-20" style={{ backgroundImage: 'radial-gradient(#1a1a1a 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
-          <div className="max-w-7xl mx-auto px-6 relative z-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 divide-y-4 md:divide-y-0 md:divide-x-4 divide-[#1a1a1a] border-4 border-[#1a1a1a] shadow-[8px_8px_0px_#1a1a1a] bg-white rounded-xl">
-              {stats.map((stat, i) => (
-                <div key={i} className="p-8 flex flex-col items-center text-center bg-white hover:bg-[#f5ede6] transition-colors">
-                  <stat.icon className="w-10 h-10 mb-4 text-[#4b607f]" />
-                  <h3 className="text-3xl sm:text-4xl font-heading font-bold mb-2">{stat.value}</h3>
-                  <p className="font-bold text-[#5a5a5a] uppercase tracking-wider text-sm">{stat.label}</p>
-                </div>
-              ))}
+              <a href="#akses" className="neo-btn inline-flex min-h-13 items-center justify-center whitespace-nowrap bg-white px-2 sm:min-h-14 sm:px-8 sm:text-lg">
+                Ajukan akses
+              </a>
             </div>
           </div>
+          <LabStory />
         </section>
 
-        <section className="px-6 max-w-7xl mx-auto pb-32">
-          <div className="text-center mb-16">
-            <span className="neo-tag mb-4 bg-[#f5ede6]">Fitur Unggulan</span>
-            <h2 className="text-4xl sm:text-5xl font-heading font-bold">Semua yang kamu butuhkan.</h2>
-            <div className="w-24 h-4 bg-[#f3701e] mx-auto mt-4 rounded-full border-2 border-[#1a1a1a]"></div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, i) => (
-              <motion.div
-                key={feature.label}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                className="neo-card-hover p-6 flex flex-col h-full bg-white relative overflow-hidden group"
-              >
-                <div 
-                  className="absolute top-0 right-0 w-32 h-32 opacity-5 rounded-full -mr-10 -mt-10 transition-transform group-hover:scale-150"
-                  style={{ backgroundColor: feature.color }}
-                />
-                
-                <div 
-                  className="w-14 h-14 rounded-xl border-2 border-[#1a1a1a] flex items-center justify-center mb-6 shadow-[3px_3px_0px_#1a1a1a]"
-                  style={{ backgroundColor: feature.color }}
-                >
-                  <feature.icon className="w-7 h-7 text-white" />
-                </div>
-                
-                <h3 className="text-xl font-heading font-bold mb-3">{feature.label}</h3>
-                <p className="text-[#5a5a5a] font-medium leading-relaxed flex-grow">
-                  {feature.description}
-                </p>
-                
-                <div className="mt-6 flex items-center text-sm font-bold group-hover:text-[#f3701e] transition-colors w-fit">
-                  <span>Pelajari lebih lanjut</span>
-                  <TbArrowRight className="ml-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-                </div>
-              </motion.div>
+        <div aria-hidden="true" className="overflow-hidden border-y-[3px] border-dark bg-dark py-3 text-white sm:py-4">
+          <div className={styles.tape}>
+            {[0, 1, 2, 3].map((copy) => (
+              <div key={copy} className="flex">
+                {tape.map((item) => (
+                  <span key={item} className="flex items-center whitespace-nowrap font-heading text-lg font-semibold sm:text-2xl">
+                    {item}
+                    <span className="mx-4 size-3 sm:mx-6 sm:size-4 rotate-45 bg-orange" />
+                  </span>
+                ))}
+              </div>
             ))}
           </div>
+        </div>
+
+        <section id="alur" className="scroll-mt-16 border-b-[3px] border-dark bg-white py-14 sm:py-20 lg:py-24">
+          <div className={container}>
+            <h2 className={sectionTitle}>Satu sesi lab, dari datang sampai pulang</h2>
+            <SessionSteps />
+          </div>
         </section>
 
-        <section className="px-6 max-w-5xl mx-auto pb-32">
-          <div className="neo-card bg-[#4b607f] p-8 sm:p-12 text-center text-white relative overflow-hidden neo-shadow-lg">
-            <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 10px 10px' }}></div>
-            
-            <div className="relative z-10">
-              <h2 className="text-3xl sm:text-5xl font-heading font-bold mb-6">Siap untuk transisi lab digital?</h2>
-              <p className="text-lg text-white/80 mb-10 max-w-2xl mx-auto">
-                Tinggalkan pencatatan manual. Beralih ke Labkom sekarang dan nikmati kemudahan manajemen lab.
+        <section id="peran" className="scroll-mt-16 bg-steel-blue py-14 text-white sm:py-20 lg:py-24">
+          <div className={container}>
+            <h2 className={sectionTitle}>Yang kamu lihat sesuai tugasmu</h2>
+            <div className="mt-7 sm:mt-10">
+              <RoleTabs />
+            </div>
+          </div>
+        </section>
+
+        <section id="akses" className="scroll-mt-16 border-t-[3px] border-dark py-14 sm:py-20 lg:py-24">
+          <div className={`${container} grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-20`}>
+            <div>
+              <h2 className={sectionTitle}>Belum punya akun?</h2>
+              <p className="mt-5 max-w-[44ch] sm:text-lg leading-relaxed">
+                Akun mahasiswa dan asisten dibuat oleh admin lab. Untuk keperluan lain, pilih pengajuan yang sesuai.
               </p>
-              <Link href="/login" className="inline-flex items-center gap-2 px-8 py-4 bg-[#f3701e] text-white neo-btn text-lg neo-glow">
-                Masuk ke Labkom <TbArrowRight />
-              </Link>
-              <div className="mt-4">
-                <Link href="/download" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#1a1a1a] neo-btn text-base font-black">
-                  <TbBrandAndroid className="h-5 w-5 text-[#f3701e]" /> Download APK Android
+              <p className="mt-4 max-w-[44ch] sm:text-lg leading-relaxed">
+                Sudah mengajukan?{" "}
+                <Link href="/register" className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-orange">
+                  Cek status dengan kode pengajuan
                 </Link>
-              </div>
+              </p>
             </div>
+            <ul className="border-t-[3px] border-dark">
+              {accessPaths.map((path, index) => (
+                <Rise as="li" key={path.title} delay={index * 0.07} className="border-b-[3px] border-dark">
+                  <Link href={path.href} className={`${styles.fill} group flex items-center justify-between gap-6 px-2 py-4 sm:px-4 sm:py-6`}>
+                    <span>
+                      <span className="block font-heading text-xl font-semibold sm:text-2xl">{path.title}</span>
+                      <span className="mt-1 block leading-relaxed">{path.text}</span>
+                    </span>
+                    <TbArrowRight aria-hidden="true" className="size-7 shrink-0 transition-transform group-hover:translate-x-2 motion-reduce:transition-none" />
+                  </Link>
+                </Rise>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <footer className="border-t-4 border-[#1a1a1a] bg-white pt-12 pb-6 px-6">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 bg-[#f3701e] neo-border rounded-lg">
-                <span className="text-white font-heading font-bold text-xl">L</span>
+        <section className="overflow-hidden border-t-[3px] border-dark bg-orange">
+          <div className={`${container} grid gap-9 pt-14 sm:grid-cols-[1.3fr_1fr] sm:items-center sm:pt-16`}>
+            <div className="sm:pb-20">
+              <h2 className={sectionTitle}>Simpan LabKom di HP</h2>
+              <p className="mt-5 max-w-[42ch] sm:text-lg leading-relaxed">
+                Ada aplikasi Android untuk memindai QR dan melihat jadwal. Di iPhone, buka LabKom lewat browser.
+              </p>
+              <Link href="/download" className="neo-btn mt-8 inline-flex min-h-14 items-center gap-2 bg-white px-6 text-lg">
+                <TbBrandAndroid aria-hidden="true" className="size-6" /> Unduh untuk Android
+              </Link>
+            </div>
+            <Rise distance={220} className="mx-auto -mb-8 sm:self-end">
+            <div aria-hidden="true" className="h-72 w-60 rounded-t-[2rem] border-[3px] border-b-0 border-dark bg-dark p-2 pb-0 sm:h-96 sm:w-64">
+              <div className="flex h-full flex-col items-center rounded-t-3xl bg-secondary px-5 pt-8 text-center">
+                <p className="font-heading text-xl font-semibold">Pindai QR</p>
+                <div className="relative mt-5 flex size-40 items-center justify-center">
+                  <span className="absolute left-0 top-0 size-8 border-l-4 border-t-4 border-dark" />
+                  <span className="absolute right-0 top-0 size-8 border-r-4 border-t-4 border-dark" />
+                  <span className="absolute bottom-0 left-0 size-8 border-b-4 border-l-4 border-dark" />
+                  <span className="absolute bottom-0 right-0 size-8 border-b-4 border-r-4 border-dark" />
+                  <TbQrcode className="size-28" />
+                  <span className={`${styles.laser} absolute inset-x-0 top-1 h-1 bg-orange`} />
+                </div>
+                <p className="mt-6 hidden text-sm sm:block">Arahkan kamera ke QR di PC atau kunci lab</p>
               </div>
-              <span className="font-heading font-bold text-xl tracking-tight">Labkom</span>
             </div>
-            
-            <div className="flex gap-6 text-sm font-bold text-[#5a5a5a]">
-              <Link href="#" className="hover:text-[#f3701e] hover:underline decoration-2 underline-offset-4">Tentang</Link>
-              <Link href="#" className="hover:text-[#f3701e] hover:underline decoration-2 underline-offset-4">Privasi</Link>
-              <Link href="#" className="hover:text-[#f3701e] hover:underline decoration-2 underline-offset-4">Ketentuan</Link>
-            </div>
+            </Rise>
           </div>
-          
-          <div className="max-w-7xl mx-auto mt-8 pt-8 border-t-2 border-[#1a1a1a]/10 flex flex-col md:flex-row justify-between items-center text-sm font-medium text-[#5a5a5a]">
-            <p>&copy; {new Date().getFullYear()} Labkom. Semua hak cipta dilindungi.</p>
-            <p>Versi 2.0.0-beta</p>
-          </div>
-        </footer>
+        </section>
       </main>
+
+      <footer className="border-t-[3px] border-dark bg-dark text-white">
+        <div className={`${container} grid gap-7 py-10 md:gap-10 md:py-14 md:grid-cols-[1.4fr_1fr_1fr]`}>
+          <div className="flex items-start gap-4">
+            <Image src="/icons/labkom-app-icon-192.png" alt="" width={64} height={64} className="rounded-lg" />
+            <p className="max-w-[30ch] leading-relaxed">
+              <strong className="font-heading text-xl font-semibold">LabKom</strong>
+              <br />
+              Laboratorium Komputer Universitas Muhammadiyah Bangka Belitung
+            </p>
+          </div>
+          <nav aria-label="Tautan footer">
+            <ul className="grid grid-cols-2 md:grid-cols-1">
+              {footerLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <address className="not-italic leading-relaxed">
+            Gedung Fakultas Teknik, Lantai 4
+            <br />
+            <a href="mailto:labkom@unmuhbabel.ac.id" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              labkom@unmuhbabel.ac.id
+            </a>
+            <br />
+            <a href="https://instagram.com/labkom_unmuhbabel" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              Instagram @labkom_unmuhbabel
+            </a>
+          </address>
+        </div>
+        <p className={`${container} pb-[calc(2rem+env(safe-area-inset-bottom))] text-sm`}>
+          &copy; {new Date().getFullYear()} LabKom UNMUH Babel
+        </p>
+      </footer>
     </div>
   );
 }
